@@ -1,0 +1,57 @@
+CREATE TABLE IF NOT EXISTS `users` (
+    `id` INT(11) NOT NULL AUTO_INCREMENT,
+    `username` VARCHAR(100) NOT NULL,
+    `first_name` VARCHAR(50) NOT NULL,
+    `last_name` VARCHAR(50) NOT NULL,
+    `middle_name` VARCHAR(50) DEFAULT 'N/A',
+    `email` VARCHAR(100) NOT NULL UNIQUE,
+    `password` VARCHAR(255) NOT NULL,
+    `role` ENUM('admin', 'user') NOT NULL DEFAULT 'user',
+    `civil_status` ENUM('Single', 'Married', 'Widowed') NOT NULL,
+    `contact_number` VARCHAR(20) NOT NULL,
+    `otp_code` VARCHAR(6) DEFAULT NULL,
+    `is_verified` TINYINT(1) NOT NULL DEFAULT 0,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+CREATE TABLE IF NOT EXISTS `alumni_profiles` (
+    `id`                     INT(11) NOT NULL AUTO_INCREMENT,
+    `user_id`                INT(11) NOT NULL,
+
+    -- Academic
+    `year_graduated`         YEAR DEFAULT NULL,
+    `educational_background` VARCHAR(255) DEFAULT NULL COMMENT 'Degree / Course taken',
+    `skills`                 TEXT DEFAULT NULL COMMENT 'Comma-separated skills list',
+
+    -- Employment
+    `employment_status`      ENUM('employed','unemployed','self-employed','student') DEFAULT NULL,
+    `salary_range`           VARCHAR(60) DEFAULT NULL,
+
+    -- Job details (filled when employed / self-employed)
+    `job_title`              VARCHAR(150) DEFAULT NULL,
+    `workplace`              VARCHAR(200) DEFAULT NULL COMMENT 'Company name',
+    `work_location`          VARCHAR(200) DEFAULT NULL COMMENT 'City / Address of workplace',
+    `employment_type`        ENUM('Full-time','Part-time','Contractual','Freelance','Government','OFW') DEFAULT NULL,
+    `job_description`        TEXT DEFAULT NULL,
+
+    `updated_at`             TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+    `created_at`             TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `user_id` (`user_id`),
+    CONSTRAINT `fk_alumni_user`
+        FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS announcements (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    event_name VARCHAR(255) NOT NULL,
+    event_date DATE NOT NULL,
+    location VARCHAR(255) NOT NULL,
+    message TEXT NOT NULL,
+    sent_at DATETIME NOT NULL,
+    sent_by INT,
+    FOREIGN KEY (sent_by) REFERENCES users(id) ON DELETE SET NULL
+);
